@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validação de Identidade</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        h2 { color: #333; margin-bottom: 10px; }
+        p { color: #666; font-size: 14px; margin-bottom: 20px; }
+        video {
+            width: 100%;
+            border-radius: 8px;
+            background: #222;
+            transform: scaleX(-1); /* Espelha a câmera frontal para ficar natural */
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            transition: 0.2s;
+        }
+        button:hover { background-color: #0056b3; }
+        canvas { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Confirmação de Presença</h2>
+    <p>Por favor, alinhe seu rosto na câmera e clique no botão abaixo para concluir o registro.</p>
+    
+    <video id="video" autoplay playsinline></video>
+    
+    <button id="capture-btn">Tirar Foto</button>
+    
+    <canvas id="canvas"></canvas>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const captureButton = document.getElementById('capture-btn');
+    const canvas = document.getElementById('canvas');
+
+    // Solicita acesso à câmera frontal do usuário
+    navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: "user" }, // "user" força a câmera frontal
+        audio: false 
+    })
+    .then(stream => {
+        video.srcObject = stream;
+    })
+    .catch(err => {
+        alert("Para continuar, você precisa permitir o acesso à câmera nas configurações do seu navegador.");
+        console.error("Erro ao acessar a câmera: ", err);
+    });
+
+    // Função executada ao clicar no botão
+    captureButton.addEventListener('click', () => {
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        
+        // Desenha a imagem do vídeo no canvas
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Converte a foto tirada para formato de imagem (Base64)
+        const dataUrl = canvas.toDataURL('image/jpeg');
+        
+        // Aqui você tem a imagem pronta!
+        alert("Foto capturada com sucesso!");
+        
+        // Em um sistema real, você enviaria a variável 'dataUrl' para o seu servidor aqui.
+        console.log("Imagem convertida em texto (Base64):", dataUrl);
+    });
+</script>
+
+</body>
+</html>
